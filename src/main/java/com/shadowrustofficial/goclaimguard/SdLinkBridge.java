@@ -1,17 +1,15 @@
 package com.shadowrustofficial.goclaimguard;
 
-import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
 import java.util.UUID;
 import java.util.function.Consumer;
 
 public final class SdLinkBridge {
-    private static final String ACCOUNT_CLASS = "com.hypherionmc.sdlink.api.accounts.MinecraftAccount";
     private static final String BOT_CLASS = "com.hypherionmc.sdlink.core.discord.BotController";
 
     private SdLinkBridge() {}
 
-    public static String getLinkedDiscordId(UUID minecraftId, String playerName) {
+    public static String getLinkedDiscordId(UUID minecraftId) {
         try {
             Class<?> databaseType = Class.forName("com.hypherionmc.sdlink.core.managers.DatabaseManager");
             Object database = databaseType.getField("INSTANCE").get(null);
