@@ -17,7 +17,7 @@ public record ClaimAlert(
         Instant occurredAt
 ) {
     public enum Action {
-        BREAKING("breaking"), PLACING("placing");
+        BREAKING("break"), PLACING("place");
         private final String label;
         Action(String label) { this.label = label; }
         public String label() { return label; }
