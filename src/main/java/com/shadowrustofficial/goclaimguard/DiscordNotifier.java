@@ -67,9 +67,10 @@ public final class DiscordNotifier {
     }
 
     private static String format(ClaimAlert a) {
-        return "A player attempted to " + a.action().label() + " a block in your claimed land.\\n"
-                + "Attacker: " + a.attackerName() + "\\n"
-                + "Block: " + a.blockId() + "\\n"
+        return "**A player attempted to " + a.action().label() + " a block in your claimed land.**\\n"
+                + "Claim owner: " + a.ownerName() + " (" + a.ownerId() + ")\\n"
+                + "Attacker: " + a.attackerName() + " (" + a.attackerId() + ")\\n"
+                + "Block: \`" + a.blockId() + "\`\\n"
                 + "Location: " + a.dimension() + " (" + a.x() + ", " + a.y() + ", " + a.z() + ")\\n"
                 + "Time: " + a.occurredAt() + "\\n"
                 + "Open Parties and Claims denied the interaction.";
