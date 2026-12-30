@@ -34,21 +34,11 @@ repositories {
         name = "Xaero's Maven"
         url = "https://chocolateminecraft.com/maven"
     }
-    maven {
-        name = "First Dark Development"
-        url = "https://maven.firstdark.dev/releases"
-    }
-    maven {
-        name = "Modrinth"
-        url = "https://api.modrinth.com/maven"
-    }
 }
 
 dependencies {
     // OPAC API is compiled against but supplied by the server's installed OPAC jar.
     compileOnly "xaero.pac:open-parties-and-claims-neoforge-1.21.1:${opac_version}"
-    compileOnly "com.hypherionmc.sdlink:sdlink:3.3.4"
-    compileOnly "maven.modrinth:Nn8Wasaq:cBhYL3vy"
 }
 
 tasks.withType(ProcessResources).configureEach {
