@@ -11,7 +11,7 @@ public final class DiscordNotifier {
     private static final HttpClient HTTP = HttpClient.newBuilder().build();
 
     public void sendOwnerDm(UUID ownerId, String ownerName, ClaimAlert alert) {
-        String discordUserId = SdLinkBridge.getLinkedDiscordId(ownerId, ownerName);
+        String discordUserId = SdLinkBridge.getLinkedDiscordId(ownerId);
         if (discordUserId == null) {
             GoClaimGuard.LOGGER.debug("Claim owner {} has not linked Discord through SDLink.", ownerId);
             return;
