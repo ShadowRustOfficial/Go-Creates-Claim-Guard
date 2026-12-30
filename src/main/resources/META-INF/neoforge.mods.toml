@@ -29,3 +29,17 @@ type="required"
 versionRange="[0.30.0,)"
 ordering="AFTER"
 side="SERVER"
+
+[[dependencies.${mod_id}]]
+modId="sdlink"
+type="required"
+versionRange="[3.3.4,)"
+ordering="AFTER"
+side="SERVER"
+
+[[dependencies.${mod_id}]]
+modId="craterlib"
+type="required"
+versionRange="[3.0.0,)"
+ordering="AFTER"
+side="SERVER"
