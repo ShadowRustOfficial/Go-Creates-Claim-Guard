@@ -15,7 +15,7 @@ import java.util.UUID;
 @EventBusSubscriber(modid = GoClaimGuard.MOD_ID)
 public final class ClaimGuardEvents {
     private static final CooldownTracker COOLDOWNS = new CooldownTracker();
-    private static final DiscordLinkStore LINKS = new DiscordLinkStore();
+    private static final DiscordLinkStore LINKS = DiscordLinkStore.INSTANCE;
     private static final DiscordNotifier DISCORD = new DiscordNotifier();
 
     private ClaimGuardEvents() {}
