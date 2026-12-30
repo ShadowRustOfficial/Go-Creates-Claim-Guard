@@ -11,7 +11,8 @@ public final class GoClaimGuard {
     public static final Logger LOGGER = LogUtils.getLogger();
 
     public GoClaimGuard(ModContainer container) {
-        ClaimGuardConfig.register();
+        container.registerConfig(net.neoforged.fml.config.ModConfig.Type.COMMON,
+                ClaimGuardConfig.SPEC, "goclaimguard-common.toml");
         LOGGER.info("Go Create's Claim Guard initialised.");
     }
 }
