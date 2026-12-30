@@ -24,3 +24,11 @@ jobs:
           gradle-version: '8.10.2'
       - name: Build mod
         run: gradle build --no-daemon
+
+      - name: Upload mod jar
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: go-creates-claim-guard
+          path: build/libs/*.jar
+          if-no-files-found: error
