@@ -1,40 +1,49 @@
 # Go Create's Claim Guard
 
-A server-side NeoForge 1.21.1 addon for Open Parties and Claims. Claim Guard watches denied block interactions, identifies the affected claim and attacker, filters players who have OPAC access, and delivers configurable Discord alerts.
+A server-side NeoForge 1.21.1 addon for Open Parties and Claims (OPAC) and Simple Discord Link (SDLink). Claim Guard observes denied block interactions, identifies the claim owner and attacker, filters actions that OPAC itself considers permitted, and sends the claim owner a private Discord alert.
 
 ## Target environment
 - Minecraft Java 1.21.1
 - NeoForge 21.1.x
 - Java 21
-- Open Parties and Claims (OPAC) 1.21.1
+- Open Parties and Claims
+- Simple Discord Link 3.3.4+ and its required CraterLib dependency
 
 ## Features
-- Detects denied block breaking in claimed chunks.
-- Optional denied block placement alerts.
-- Uses OPAC's server API for claim ownership and access checks; trusted party members and explicitly authorised players are excluded when OPAC grants them access.
-- Per-claim/per-attacker cooldowns to prevent alert spam.
-- Discord DM delivery through a bot token and Discord user ID mapping.
+- Detects block-break attempts denied by OPAC inside claimed chunks.
+- Optional denied block-placement alerts.
+- Uses OPAC's action-specific protection API, so party/group exceptions and claim access rules are respected.
+- Resolves the claim owner's Minecraft UUID to their linked Discord account through SDLink's account API.
+- Sends private Discord DMs through the already-connected SDLink bot; no second bot token is required.
+- Per-claim-owner/per-attacker cooldowns to prevent alert spam.
+- Optional attacker notification in Minecraft.
 - Optional staff-channel webhook logging.
-- Optional in-game attacker notification.
-- Persistent UUID-to-Discord-ID links, manageable by server commands.
-- Configurable alert formatting and delivery toggles.
+- Works for offline claim owners as long as their account is linked in SDLink.
 
 ## Discord linking
-The Discord delivery layer is intentionally isolated from OPAC. A link is stored against the player's Minecraft UUID and can be set by an administrator with:
-`/claimguard link <player> <discord-user-id>`
-Players can query their link status with `/claimguard linkstatus`; admins can unlink with `/claimguard unlink <player>`.
+Players link their Minecraft and Discord accounts using Simple Discord Link's normal verification process. Claim Guard reads the verified account mapping from SDLink; it does not maintain a duplicate link database or require administrators to manually enter Discord IDs.
 
-SDLink's public developer documentation currently documents generic/channel message sending, but not a supported API for resolving a Minecraft UUID to a Discord user ID and sending a private DM. Claim Guard therefore does not pretend to call an undocumented SDLink method. The stored mapping is used for private DMs, while the server can continue using SDLink for its normal chat bridge. The integration point is isolated so a supported SDLink account-link resolver can replace the stored mapping without changing claim detection.
+Players can check their link status in game with:
+```
+/claimguard linkstatus
+```
 
 ## Configuration
-On first launch, edit `config/goclaimguard-common.toml`. The Discord bot token is stored in the server config; keep it private. A bot needs permission to create DM channels and send messages. For staff logging, configure a webhook URL and keep it private.
+On first launch, edit `config/goclaimguard-common.toml`.
+
+- `watchBlockBreaking`: monitor denied block breaking.
+- `watchBlockPlacement`: also monitor denied block placement.
+- `notifyAttacker`: show the attacker a confirmation that the attempt was denied and reported.
+- `cooldownSeconds`: cooldown for repeated alerts involving the same claim owner and attacker.
+- `sendOwnerDirectMessages`: send owner DMs through SDLink.
+- `sendStaffWebhook` and `staffWebhookUrl`: optional staff audit delivery. Keep webhook URLs private.
 
 ## Build
 Use Java 21 and run:
 ```sh
-./gradlew build
+gradle build
 ```
 The jar is generated in `build/libs`.
 
 ## Important
-This is a server-side notification addon, not a replacement for OPAC's protection system. OPAC remains responsible for allowing or denying interactions. Claim Guard observes denied actions and reports them; it does not cancel or override player actions itself.
+Claim Guard does not replace or modify OPAC protection. OPAC remains responsible for allowing or denying interactions. Claim Guard observes denied actions and reports them.
