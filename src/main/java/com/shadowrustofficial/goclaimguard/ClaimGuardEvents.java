@@ -2,7 +2,6 @@ package com.shadowrustofficial.goclaimguard;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -38,6 +37,15 @@ public final class ClaimGuardEvents {
         if (!(attacker.level() instanceof net.minecraft.server.level.ServerLevel level)) return;
         try {
             var api = xaero.pac.common.server.api.OpenPACServerAPI.get(level.getServer());
+            var protection = api.getChunkProtection();
+
+            // Re-run OPAC's action-specific check with messages disabled. This confirms
+            // that OPAC itself denied the action and honours its party/group exceptions.
+            boolean deniedByOpac = action == ClaimAlert.Action.BREAKING
+                    ? protection.onBlockInteraction(attacker, null, null, level, pos, null, true, false, true)
+                    : protection.onEntityPlaceBlock(state, attacker, level, pos);
+            if (!deniedByOpac) return;
+
             var claims = api.getServerClaimsManager();
             var claim = claims.get(level.dimension().location(), pos);
             if (claim == null) return;
@@ -45,21 +53,16 @@ public final class ClaimGuardEvents {
             UUID ownerId = claim.getPlayerId();
             if (ownerId.equals(attacker.getUUID())) return;
 
-            var protection = api.getChunkProtection();
-            var claimConfig = protection.getConfig(claim, level.dimension().location());
-            if (protection.hasChunkAccess(claimConfig, attacker, level.dimension().location(),
-                    pos.getX() >> 4, pos.getZ() >> 4)) return;
-
             String ownerName = level.getServer().getProfileCache()
-                    .get(ownerId).map(p -> p.getName()).orElse(ownerId.toString());
+                    .get(ownerId).map(profile -> profile.getName()).orElse(ownerId.toString());
             ClaimAlert alert = new ClaimAlert(ownerId, attacker.getUUID(), ownerName,
                     attacker.getGameProfile().getName(), level.dimension().location().toString(),
                     pos.getX(), pos.getY(), pos.getZ(),
                     net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString(),
                     action, Instant.now());
 
-            int cooldown = ClaimGuardConfig.COOLDOWN_SECONDS.get();
-            if (!COOLDOWNS.shouldSend(alert, System.currentTimeMillis(), cooldown)) return;
+            if (!COOLDOWNS.shouldSend(alert, System.currentTimeMillis(),
+                    ClaimGuardConfig.COOLDOWN_SECONDS.get())) return;
 
             if (ClaimGuardConfig.LOG_TO_CONSOLE.get()) {
                 GoClaimGuard.LOGGER.warn("Claim violation: {} attempted {} at {} in {} owned by {} ({})",
@@ -71,7 +74,12 @@ public final class ClaimGuardEvents {
                         "§cClaim Guard: Your " + action.label() + " attempt was denied and the claim owner was notified."));
             }
             if (ClaimGuardConfig.ENABLE_DISCORD_DMS.get()) {
-                DISCORD.sendOwnerDm(LINKS.getDiscordId(ownerId), alert);
+                String discordId = LINKS.getDiscordId(ownerId);
+                if (discordId == null) {
+                    GoClaimGuard.LOGGER.debug("No Discord account is linked to claim owner {}.", ownerId);
+                } else {
+                    DISCORD.sendOwnerDm(discordId, alert);
+                }
             }
             if (ClaimGuardConfig.ENABLE_STAFF_WEBHOOK.get()) {
                 DISCORD.sendStaffWebhook(alert);
