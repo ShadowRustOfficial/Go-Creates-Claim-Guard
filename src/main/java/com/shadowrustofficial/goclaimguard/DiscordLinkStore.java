@@ -14,12 +14,13 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 public final class DiscordLinkStore {
+    public static final DiscordLinkStore INSTANCE = new DiscordLinkStore();
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final Type MAP_TYPE = new TypeToken<Map<String, String>>() {}.getType();
     private final Path file = FMLPaths.CONFIGDIR.get().resolve("goclaimguard-links.json");
     private final Map<UUID, String> links = new ConcurrentHashMap<>();
 
-    public DiscordLinkStore() {
+    private DiscordLinkStore() {
         load();
     }
 
@@ -45,8 +46,12 @@ public final class DiscordLinkStore {
         try {
             Map<String, String> stored = GSON.fromJson(Files.readString(file), MAP_TYPE);
             if (stored != null) stored.forEach((uuid, discord) -> {
-                try { links.put(UUID.fromString(uuid), discord); }
-                catch (IllegalArgumentException ignored) {}
+                try {
+                    if (discord != null && discord.matches("[0-9]{15,22}"))
+                        links.put(UUID.fromString(uuid), discord);
+                } catch (IllegalArgumentException ignored) {
+                    GoClaimGuard.LOGGER.warn("Ignoring an invalid UUID in goclaimguard-links.json.");
+                }
             });
         } catch (Exception e) {
             GoClaimGuard.LOGGER.error("Could not load Claim Guard Discord links.", e);
