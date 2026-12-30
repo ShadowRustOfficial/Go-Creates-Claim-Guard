@@ -12,7 +12,7 @@ import java.util.Collection;
 
 @EventBusSubscriber(modid = GoClaimGuard.MOD_ID)
 public final class ClaimGuardCommands {
-    private static final DiscordLinkStore LINKS = new DiscordLinkStore();
+    private static final DiscordLinkStore LINKS = DiscordLinkStore.INSTANCE;
 
     private ClaimGuardCommands() {}
 
