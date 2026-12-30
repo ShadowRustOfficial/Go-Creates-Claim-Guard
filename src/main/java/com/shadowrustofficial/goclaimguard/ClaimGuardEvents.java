@@ -14,7 +14,6 @@ import java.util.UUID;
 @EventBusSubscriber(modid = GoClaimGuard.MOD_ID)
 public final class ClaimGuardEvents {
     private static final CooldownTracker COOLDOWNS = new CooldownTracker();
-    private static final DiscordLinkStore LINKS = DiscordLinkStore.INSTANCE;
     private static final DiscordNotifier DISCORD = new DiscordNotifier();
 
     private ClaimGuardEvents() {}
@@ -74,12 +73,7 @@ public final class ClaimGuardEvents {
                         "§cClaim Guard: Your " + action.label() + " attempt was denied and the claim owner was notified."));
             }
             if (ClaimGuardConfig.ENABLE_DISCORD_DMS.get()) {
-                String discordId = LINKS.getDiscordId(ownerId);
-                if (discordId == null) {
-                    GoClaimGuard.LOGGER.debug("No Discord account is linked to claim owner {}.", ownerId);
-                } else {
-                    DISCORD.sendOwnerDm(discordId, alert);
-                }
+                DISCORD.sendOwnerDm(ownerId, ownerName, alert);
             }
             if (ClaimGuardConfig.ENABLE_STAFF_WEBHOOK.get()) {
                 DISCORD.sendStaffWebhook(alert);
