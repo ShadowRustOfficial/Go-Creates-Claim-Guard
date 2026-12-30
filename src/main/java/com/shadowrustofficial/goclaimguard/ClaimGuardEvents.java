@@ -3,6 +3,7 @@ package com.shadowrustofficial.goclaimguard;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -11,7 +12,7 @@ import net.neoforged.neoforge.event.level.BlockEvent;
 import java.time.Instant;
 import java.util.UUID;
 
-@EventBusSubscriber(modid = GoClaimGuard.MOD_ID)
+@EventBusSubscriber(modid = GoClaimGuard.MOD_ID, value = Dist.DEDICATED_SERVER)
 public final class ClaimGuardEvents {
     private static final CooldownTracker COOLDOWNS = new CooldownTracker();
     private static final DiscordNotifier DISCORD = new DiscordNotifier();
@@ -45,8 +46,7 @@ public final class ClaimGuardEvents {
                     : protection.onEntityPlaceBlock(state, attacker, level, pos);
             if (!deniedByOpac) return;
 
-            var claims = api.getServerClaimsManager();
-            var claim = claims.get(level.dimension().location(), pos);
+            var claim = api.getServerClaimsManager().get(level.dimension().location(), pos);
             if (claim == null) return;
 
             UUID ownerId = claim.getPlayerId();
