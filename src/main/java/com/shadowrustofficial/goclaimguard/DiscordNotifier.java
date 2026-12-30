@@ -1,9 +1,5 @@
 package com.shadowrustofficial.goclaimguard;
 
-import com.hypherionmc.craterlib.api.game.authlib.CraterGameProfile;
-import com.hypherionmc.sdlink.api.accounts.MinecraftAccount;
-import com.hypherionmc.sdlink.core.discord.BotController;
-
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -15,33 +11,12 @@ public final class DiscordNotifier {
     private static final HttpClient HTTP = HttpClient.newBuilder().build();
 
     public void sendOwnerDm(UUID ownerId, String ownerName, ClaimAlert alert) {
-        try {
-            if (!BotController.INSTANCE.isBotReady()) {
-                GoClaimGuard.LOGGER.warn("SDLink bot is not ready; cannot DM claim owner {}.", ownerId);
-                return;
-            }
-
-            var profile = CraterGameProfile.fromGame(ownerName, ownerId);
-            var account = MinecraftAccount.of(profile).getStoredAccount();
-            String discordUserId = account.getDiscordID();
-            if (discordUserId == null || discordUserId.isBlank()) {
-                GoClaimGuard.LOGGER.debug("Claim owner {} has not linked Discord through SDLink.", ownerId);
-                return;
-            }
-
-            BotController.INSTANCE.getJDA().retrieveUserById(discordUserId).queue(user ->
-                    user.openPrivateChannel().queue(channel ->
-                            channel.sendMessage(format(alert)).queue(
-                                    success -> GoClaimGuard.LOGGER.debug("Sent Claim Guard DM to linked claim owner {}.", ownerId),
-                                    failure -> GoClaimGuard.LOGGER.warn("Could not deliver Claim Guard DM to claim owner {}: {}",
-                                            ownerId, failure.getMessage())),
-                            failure -> GoClaimGuard.LOGGER.warn("Could not open a Discord DM with claim owner {}: {}",
-                                    ownerId, failure.getMessage())),
-                    failure -> GoClaimGuard.LOGGER.warn("SDLink could not resolve Discord user for claim owner {}: {}",
-                            ownerId, failure.getMessage()));
-        } catch (Throwable error) {
-            GoClaimGuard.LOGGER.error("SDLink account lookup or DM delivery failed for claim owner {}.", ownerId, error);
+        String discordUserId = SdLinkBridge.getLinkedDiscordId(ownerId, ownerName);
+        if (discordUserId == null) {
+            GoClaimGuard.LOGGER.debug("Claim owner {} has not linked Discord through SDLink.", ownerId);
+            return;
         }
+        SdLinkBridge.sendDirectMessage(discordUserId, format(alert), ownerId);
     }
 
     public void sendStaffWebhook(ClaimAlert alert) {
