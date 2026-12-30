@@ -21,8 +21,7 @@ public final class ClaimGuardCommands {
                                         "This command must be used by a player."));
                                 return 0;
                             }
-                            String discordId = SdLinkBridge.getLinkedDiscordId(
-                                    player.getUUID(), player.getGameProfile().getName());
+                            String discordId = SdLinkBridge.getLinkedDiscordId(player.getUUID());
                             ctx.getSource().sendSuccess(() -> net.minecraft.network.chat.Component.literal(
                                     discordId == null
                                             ? "Your Minecraft account is not linked through Simple Discord Link."
