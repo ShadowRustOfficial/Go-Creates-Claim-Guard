@@ -70,7 +70,7 @@ public final class SdLinkBridge {
             Method queue = restAction.getClass().getMethod("queue", Consumer.class, Consumer.class);
             Consumer<Object> failure = error -> GoClaimGuard.LOGGER.warn(
                     "SDLink could not {} for claim owner {}: {}", stage, ownerId,
-                    error == null ? "unknown error" : error.getMessage());
+                    error == null ? "unknown error" : error instanceof Throwable throwable ? throwable.getMessage() : String.valueOf(error));
             queue.invoke(restAction, success, failure);
         } catch (Throwable error) {
             GoClaimGuard.LOGGER.error("Could not queue SDLink action '{}' for claim owner {}.", stage, ownerId, error);
