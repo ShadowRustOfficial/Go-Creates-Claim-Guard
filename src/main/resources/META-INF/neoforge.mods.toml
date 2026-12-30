@@ -40,6 +40,6 @@ side="SERVER"
 [[dependencies.${mod_id}]]
 modId="craterlib"
 type="required"
-versionRange="[3.0.1,)"
+versionRange="[3.0.0,)"
 ordering="AFTER"
 side="SERVER"
