@@ -70,7 +70,7 @@ public final class ClaimGuardEvents {
             }
             if (ClaimGuardConfig.NOTIFY_ATTACKER.get()) {
                 attacker.sendSystemMessage(net.minecraft.network.chat.Component.literal(
-                        "§cClaim Guard: Your " + action.label() + " attempt was denied and the claim owner was notified."));
+                        "§cClaim Guard: Your " + action.label() + " attempt was denied and recorded."));
             }
             if (ClaimGuardConfig.ENABLE_DISCORD_DMS.get()) {
                 DISCORD.sendOwnerDm(ownerId, ownerName, alert);
