@@ -33,11 +33,17 @@ repositories {
         name = "Xaero's Maven"
         url = "https://chocolateminecraft.com/maven"
     }
+    maven {
+        name = "First Dark Development"
+        url = "https://maven.firstdark.dev/releases"
+    }
 }
 
 dependencies {
     // OPAC API is compiled against but supplied by the server's installed OPAC jar.
     compileOnly "xaero.pac:open-parties-and-claims-neoforge-1.21.1:${opac_version}"
+    compileOnly "com.hypherionmc.sdlink:sdlink:3.3.4"
+    compileOnly "com.hypherionmc.craterlib:CraterLib-API:3.0.0"
 }
 
 tasks.withType(ProcessResources).configureEach {
