@@ -1,7 +1,5 @@
 package com.shadowrustofficial.goclaimguard;
 
-import com.hypherionmc.craterlib.api.game.authlib.CraterGameProfile;
-import com.hypherionmc.sdlink.api.accounts.MinecraftAccount;
 import net.minecraft.commands.Commands;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.api.distmarker.Dist;
@@ -23,21 +21,13 @@ public final class ClaimGuardCommands {
                                         "This command must be used by a player."));
                                 return 0;
                             }
-                            try {
-                                var profile = CraterGameProfile.fromGame(
-                                        player.getGameProfile().getName(), player.getUUID());
-                                String discordId = MinecraftAccount.of(profile).getStoredAccount().getDiscordID();
-                                ctx.getSource().sendSuccess(() -> net.minecraft.network.chat.Component.literal(
-                                        discordId == null || discordId.isBlank()
-                                                ? "Your Minecraft account is not linked through Simple Discord Link."
-                                                : "Your Minecraft account is linked through Simple Discord Link."), false);
-                                return 1;
-                            } catch (Throwable error) {
-                                GoClaimGuard.LOGGER.error("Could not query the Simple Discord Link account link.", error);
-                                ctx.getSource().sendFailure(net.minecraft.network.chat.Component.literal(
-                                        "Could not check your Discord link. Check the server log."));
-                                return 0;
-                            }
+                            String discordId = SdLinkBridge.getLinkedDiscordId(
+                                    player.getUUID(), player.getGameProfile().getName());
+                            ctx.getSource().sendSuccess(() -> net.minecraft.network.chat.Component.literal(
+                                    discordId == null
+                                            ? "Your Minecraft account is not linked through Simple Discord Link."
+                                            : "Your Minecraft account is linked through Simple Discord Link."), false);
+                            return 1;
                         })));
     }
 }
