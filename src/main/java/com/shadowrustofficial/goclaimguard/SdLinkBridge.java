@@ -13,15 +13,16 @@ public final class SdLinkBridge {
 
     public static String getLinkedDiscordId(UUID minecraftId, String playerName) {
         try {
-            Class<?> accountType = Class.forName(ACCOUNT_CLASS);
-            Constructor<?> constructor = accountType.getDeclaredConstructor(String.class, UUID.class);
-            constructor.setAccessible(true);
-            Object account = constructor.newInstance(playerName, minecraftId);
-            Object storedAccount = accountType.getMethod("getStoredAccount").invoke(account);
-            Object discordId = storedAccount.getClass().getMethod("getDiscordID").invoke(storedAccount);
+            Class<?> databaseType = Class.forName("com.hypherionmc.sdlink.core.managers.DatabaseManager");
+            Object database = databaseType.getField("INSTANCE").get(null);
+            Class<?> accountType = Class.forName("com.hypherionmc.sdlink.core.database.SDLinkAccount");
+            Object account = databaseType.getMethod("findById", Object.class, Class.class)
+                    .invoke(database, minecraftId.toString(), accountType);
+            if (account == null) return null;
+            Object discordId = accountType.getMethod("getDiscordID").invoke(account);
             return discordId instanceof String value && !value.isBlank() ? value : null;
         } catch (ClassNotFoundException error) {
-            GoClaimGuard.LOGGER.warn("Simple Discord Link account API is unavailable.", error);
+            GoClaimGuard.LOGGER.warn("Simple Discord Link account database is unavailable.", error);
         } catch (Throwable error) {
             GoClaimGuard.LOGGER.error("Could not read the linked Discord account from Simple Discord Link.", error);
         }
