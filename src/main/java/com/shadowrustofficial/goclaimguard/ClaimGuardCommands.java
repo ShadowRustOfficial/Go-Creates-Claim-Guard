@@ -4,11 +4,12 @@ import com.hypherionmc.craterlib.api.game.authlib.CraterGameProfile;
 import com.hypherionmc.sdlink.api.accounts.MinecraftAccount;
 import net.minecraft.commands.Commands;
 import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
-@EventBusSubscriber(modid = GoClaimGuard.MOD_ID)
+@EventBusSubscriber(modid = GoClaimGuard.MOD_ID, value = Dist.DEDICATED_SERVER)
 public final class ClaimGuardCommands {
     private ClaimGuardCommands() {}
 
