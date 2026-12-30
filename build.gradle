@@ -29,6 +29,7 @@ neoForge {
 }
 
 repositories {
+    mavenCentral()
     maven {
         name = "Xaero's Maven"
         url = "https://chocolateminecraft.com/maven"
